@@ -24,14 +24,14 @@ public:
 	//其他函数：
 	int GetShaderProgramID() const
 	{
-		return ID;
+		return m_ID;
 	}
 private:
-	unsigned int ID;	// Shader Program 的 ID
+	unsigned int m_ID;	// Shader Program 的 ID
 
 	int FindUniformLocation(const std::string& name) const
 	{
-		return glGetUniformLocation(ID, name.c_str());
+		return glGetUniformLocation(m_ID, name.c_str());
 	}
 };
 

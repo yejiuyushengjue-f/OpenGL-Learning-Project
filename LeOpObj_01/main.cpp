@@ -1,14 +1,19 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include "stb_image.h"
 
 #include <iostream>
 
 #include "Shader.h"
+#include "Texture.h"
+
 
 const unsigned int SCR_WIDTH = 1600;
 const unsigned int SCR_HEIGHT = 1200;
 
 const float PI = 3.1415926;
+
+float mixValue = 0.2;
 
 void frame_buffer_size_callback(GLFWwindow* window, int width, int height)
 {
@@ -19,6 +24,20 @@ void processInput(GLFWwindow* window)
 {
 	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)	// 如果没有按下，glfwGetKey将会返回GLFW_RELEASE
 		glfwSetWindowShouldClose(window, true);
+
+	if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
+	{
+		mixValue += 0.001f;
+		if (mixValue > 1.0f)
+			mixValue = 1.0f;
+	}
+
+	if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
+	{
+		mixValue -= 0.001f;
+		if (mixValue < 0.0f)
+			mixValue = 0.0f;
+	}
 }
 
 int main()
@@ -47,26 +66,20 @@ int main()
 	}
 
 	// 使用所封装的 Shader 类创建一个 Shader program
-	Shader program("Shader/shader.vs", "Shader/shader.fs");
+	Shader program("Shader/vertex.shader", "Shader/fragment.shader");
 
 	// 使用顶点缓冲对象（VBO）向OpenGL中传入顶点数据
 	float vertices[] = {
-		// 顶点位置			// 颜色值
-		 0.5f,  0.5f, 0.0f,  1.0f, 0.0f, 0.0f,		// 右上角
-		 0.5f, -0.5f, 0.0f,  0.0f, 1.0f, 0.0f,		// 右下角
-		-0.5f, -0.5f, 0.0f,  0.0f, 0.0f, 1.0f,		// 左下角
-		-0.5f,  0.5f, 0.0f,  0.5f, 0.5f, 0.0f,		// 左上角
-		0.75f,  0.5f, 0.0f,  0.5f, 0.0f, 0.5f,
-		-0.75f, 0.5f, 0.0f,  0.0f, 0.5f, 0.5f,
-		 0.0f, 0.75f, 0.0f,  0.3f, 0.6f, 0.9f
+		//     ---- 位置 ----       ---- 颜色 ----     - 纹理坐标 -
+			 0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,   2.0f, 2.0f,   // 右上
+			 0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,   2.0f, 0.0f,   // 右下
+			-0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f,   0.0f, 0.0f,   // 左下
+			-0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 0.0f,   0.0f, 2.0f    // 左上
 	};
 
 	unsigned int indices[] = {
 		0, 1, 3,	// 第一个三角形
 		1, 2, 3,	// 第二个三角形
-		0, 1, 4,
-		2, 3, 5,
-		0, 3, 6
 	};
 
 	// 绑定顶点数组对象（VAO）
@@ -90,18 +103,35 @@ int main()
 
 	// 告诉OpenGL该如何解析顶点数据（应用到逐个顶点属性上）
 	// 顶点属性
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);	// 以顶点属性位置值作为参数，启用顶点属性
 
 	// 颜色属性
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
+
+	// 纹理坐标属性
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
 
 	int nrAttributes;
 	glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &nrAttributes);
 	std::cout << "Maximum nr of vertex attributes supported: " << nrAttributes << std::endl;
 
-	float RUN = 0;
+	GLint maxCombined;
+	glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &maxCombined);
+	std::cout << "Maximum n of texture supported：" << maxCombined << std::endl;
+
+	// 生成纹理
+	Texture texture1("res/container.jpg", "texture1", GL_TEXTURE_2D);
+	Texture texture2("res/awesomeface.png", "texture2", GL_TEXTURE_2D);
+
+	float borderColor[] = { 1.0f, 1.0f, 1.0f, 0.5f };
+	texture1.SetTexture(GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER, borderColor);	// 设置纹理环绕方式
+
+	program.use();
+	texture1.BindToUnit(program, 0);
+	texture2.BindToUnit(program, 1);
 
 	while (!glfwWindowShouldClose(window))	// glfwWindowShouldClose函数在我们每次循环的开始前检查一次GLFW是否被要求退出，如果是的话，该函数返回true，渲染循环将停止运行
 	{
@@ -110,19 +140,20 @@ int main()
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);	// glClearColor函数是一个状态设置函数，设置清空屏幕所用的颜色
 		glClear(GL_COLOR_BUFFER_BIT);			// glClear函数则是一个状态使用的函数，清除颜色缓冲之后，整个颜色缓冲都会被填充为glClearColor里所设置的颜色
 
-		program.use();
-
 		float timeValue = glfwGetTime();
 
 		// 更新一个uniform之前你必须先使用程序
 		program.SetUniform4f("addColor", sin(timeValue), -cos(timeValue), sin(timeValue - PI /2),1.0f);
 		program.SetFloat("xOffset", sin(timeValue) *0.5f);
 
-		RUN +=0.001f;
+		texture1.Use();
+		texture2.Use();
+
+		program.SetFloat("mixValue", mixValue);
 
 		glBindVertexArray(VAO);
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);	// 使用线框模式绘制
-		glDrawElements(GL_TRIANGLES, 15, GL_UNSIGNED_INT, 0);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 		glBindVertexArray(0);
 
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);

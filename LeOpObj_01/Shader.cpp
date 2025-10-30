@@ -61,15 +61,15 @@ Shader::Shader(const char* vertexShaderPath, const char* fragmentShaderPath)
 		std::cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
 	}
 
-	ID = glCreateProgram();
-	glAttachShader(ID, vertexShader);
-	glAttachShader(ID, fragmentShader);
-	glLinkProgram(ID);
+	m_ID = glCreateProgram();
+	glAttachShader(m_ID, vertexShader);
+	glAttachShader(m_ID, fragmentShader);
+	glLinkProgram(m_ID);
 
-	glGetProgramiv(ID, GL_LINK_STATUS, &success);
+	glGetProgramiv(m_ID, GL_LINK_STATUS, &success);
 	if (!success)
 	{
-		glGetProgramInfoLog(ID, 512, nullptr, infoLog);
+		glGetProgramInfoLog(m_ID, 512, nullptr, infoLog);
 		std::cout << "ERROR::PROGRAM::LINK_FAILED\n" << infoLog << std::endl;
 	}
 	glDeleteShader(vertexShader);
@@ -78,7 +78,7 @@ Shader::Shader(const char* vertexShaderPath, const char* fragmentShaderPath)
 
 void Shader::use() const
 {
-	glUseProgram(ID);
+	glUseProgram(m_ID);
 }
 
 void Shader::SetInt(const std::string& name, int val) const
