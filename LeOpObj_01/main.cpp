@@ -74,16 +74,68 @@ int main()
 
 	// 使用顶点缓冲对象（VBO）向OpenGL中传入顶点数据
 	float vertices[] = {
-		//     ---- 位置 ----       ---- 颜色 ----     - 纹理坐标 -
-			 0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,   1.0f, 1.0f,   // 右上
-			 0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,   1.0f, 0.0f,   // 右下
-			-0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f,   0.0f, 0.0f,   // 左下
-			-0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 0.0f,   0.0f, 1.0f    // 左上
+		// 位置坐标 (x, y, z)      颜色 (r, g, b)       纹理坐标 (s, t)
+		// 前面 (Z = -0.5)
+		-0.5f, -0.5f, -0.5f,  1.0f, 0.0f, 0.0f,  0.0f, 0.0f,  // 0
+		 0.5f, -0.5f, -0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 0.0f,  // 1
+		 0.5f,  0.5f, -0.5f,  0.0f, 0.0f, 1.0f,  1.0f, 1.0f,  // 2
+		-0.5f,  0.5f, -0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 1.0f,  // 3
+
+		// 后面 (Z = 0.5)
+		-0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 0.0f,  0.0f, 0.0f,  // 4
+		 0.5f, -0.5f,  0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 0.0f,  // 5
+		 0.5f,  0.5f,  0.5f,  0.0f, 0.0f, 1.0f,  1.0f, 1.0f,  // 6
+		-0.5f,  0.5f,  0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 1.0f,  // 7
+
+		// 左面 (X = -0.5)
+		-0.5f, -0.5f, -0.5f,  0.0f, 0.0f, 1.0f,  0.0f, 1.0f,  // 8 (与顶点0位置相同，但颜色纹理不同)
+		-0.5f,  0.5f, -0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 1.0f,  // 9 (与顶点3位置相同，但颜色纹理不同)
+		-0.5f,  0.5f,  0.5f,  1.0f, 0.0f, 0.0f,  1.0f, 0.0f,  // 10 (与顶点7位置相同，但颜色纹理不同)
+		-0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 0.0f,  // 11 (与顶点4位置相同，但颜色纹理不同)
+
+		// 右面 (X = 0.5)
+		 0.5f, -0.5f, -0.5f,  0.0f, 0.0f, 1.0f,  0.0f, 1.0f,  // 12 (与顶点1位置相同，但颜色纹理不同)
+		 0.5f,  0.5f, -0.5f,  1.0f, 1.0f, 0.0f,  1.0f, 1.0f,  // 13 (与顶点2位置相同，但颜色纹理不同)
+		 0.5f,  0.5f,  0.5f,  1.0f, 1.0f, 0.0f,  1.0f, 0.0f,  // 14 (与顶点6位置相同，但颜色纹理不同)
+		 0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 0.0f,  // 15 (与顶点5位置相同，但颜色纹理不同)
+
+		 // 底面 (Y = -0.5)
+		 -0.5f, -0.5f, -0.5f,  0.0f, 1.0f, 1.0f,  0.0f, 1.0f,  // 16 (与顶点0位置相同，但颜色纹理不同)
+		  0.5f, -0.5f, -0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 1.0f,  // 17 (与顶点1位置相同，但颜色纹理不同)
+		  0.5f, -0.5f,  0.5f,  1.0f, 1.0f, 0.0f,  1.0f, 0.0f,  // 18 (与顶点5位置相同，但颜色纹理不同)
+		 -0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 0.0f,  // 19 (与顶点4位置相同，但颜色纹理不同)
+
+		 // 顶面 (Y = 0.5)
+		 -0.5f,  0.5f, -0.5f,  0.0f, 1.0f, 1.0f,  0.0f, 1.0f,  // 20 (与顶点3位置相同，但颜色纹理不同)
+		  0.5f,  0.5f, -0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 1.0f,  // 21 (与顶点2位置相同，但颜色纹理不同)
+		  0.5f,  0.5f,  0.5f,  1.0f, 1.0f, 0.0f,  1.0f, 0.0f,  // 22 (与顶点6位置相同，但颜色纹理不同)
+		 -0.5f,  0.5f,  0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 0.0f   // 23 (与顶点7位置相同，但颜色纹理不同)
 	};
 
 	unsigned int indices[] = {
-		0, 1, 3,	// 第一个三角形
-		1, 2, 3,	// 第二个三角形
+		// 前面
+		0, 1, 2,
+		2, 3, 0,
+
+		// 后面  
+		4, 5, 6,
+		6, 7, 4,
+
+		// 左面
+		8, 9, 10,
+		10, 11, 8,
+
+		// 右面
+		12, 13, 14,
+		14, 15, 12,
+
+		// 底面
+		16, 17, 18,
+		18, 19, 16,
+
+		// 顶面
+		20, 21, 22,
+		22, 23, 20
 	};
 
 	// 绑定顶点数组对象（VAO）
@@ -144,6 +196,15 @@ int main()
 	texture1.BindToUnit(program, 0);	// 绑定纹理前必须启用 shader program
 	texture2.BindToUnit(program, 1);
 
+	glm::mat4 model = glm::mat4(1.0f);
+	model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+
+	glm::mat4 view = glm::mat4(1.0f);
+	view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
+
+	glm::mat4 projection = glm::mat4(1.0f);
+	projection = glm::perspective(glm::radians(45.0f), (float)(SCR_WIDTH / SCR_HEIGHT), 0.1f, 100.0f);
+
 	while (!glfwWindowShouldClose(window))	// glfwWindowShouldClose函数在我们每次循环的开始前检查一次GLFW是否被要求退出，如果是的话，该函数返回true，渲染循环将停止运行
 	{
 		processInput(window);
@@ -156,11 +217,12 @@ int main()
 		// 更新一个uniform之前你必须先使用程序
 		program.SetUniform4f("addColor", sin(timeValue), -cos(timeValue), sin(timeValue - PI /2),1.0f);
 		program.SetFloat("xOffset", sin(timeValue) *0.5f);
-
-		glm::mat4 trans = glm::mat4(1.0f);
-		trans = glm::translate(trans, glm::vec3(0.5f, -0.5f, 0.0f));
-		trans = glm::rotate(trans, timeValue, glm::vec3(0.0f, 0.0f, 1.0f));		// 实际的变换顺序应该与阅读顺序相反
-		program.SetUniformMatrix4fv("transform", 1, false, trans);
+		model = glm::mat4(1.0f);
+		model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+		model = glm::rotate(model, glm::radians(timeValue * 50.0f), glm::vec3(0.5f, 1.0f, 0.0f));
+		program.SetUniformMatrix4fv("model", 1, false, model);
+		program.SetUniformMatrix4fv("view", 1, false, view);
+		program.SetUniformMatrix4fv("projection", 1, false, projection);
 
 		texture1.Use();
 		texture2.Use();
@@ -169,27 +231,7 @@ int main()
 
 		glBindVertexArray(VAO);
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);	// 使用线框模式绘制
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-		glBindVertexArray(0);
-
-		program.SetUniform4f("addColor", sin(timeValue), -cos(timeValue), sin(timeValue - PI / 2), 1.0f);
-		program.SetFloat("xOffset", sin(timeValue) * 0.5f);
-
-		trans = glm::mat4(1.0f);
-		trans = glm::translate(trans, glm::vec3(-0.5f, 0.5f, 0.0f));
-
-		// Ensure the scale is positive to avoid flipping and unexpected position shifts
-		float scaleValue = sin(timeValue) * 0.5f + 0.5f; // range [0,1]
-		trans = glm::scale(trans, glm::vec3(scaleValue, scaleValue, scaleValue));
-		program.SetUniformMatrix4fv("transform", 1, false, trans);
-
-		texture1.Use();
-		texture2.Use();
-
-		program.SetFloat("mixValue", mixValue);
-
-		glBindVertexArray(VAO);
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
 		glBindVertexArray(0);
 
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
