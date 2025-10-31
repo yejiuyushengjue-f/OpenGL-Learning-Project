@@ -100,3 +100,11 @@ void Shader::SetUniform4f(const std::string& name, float val1, float val2, float
 {
 	glUniform4f(FindUniformLocation(name), val1, val2, val3, val4);
 }
+
+void Shader::SetUniformMatrix4fv(const std::string& name, int count, bool ifTranspose, glm::mat4 matrix) const
+{
+	if (ifTranspose)
+		glUniformMatrix4fv(FindUniformLocation(name), count, GL_TRUE, glm::value_ptr(matrix));
+	else
+		glUniformMatrix4fv(FindUniformLocation(name), count, GL_FALSE, glm::value_ptr(matrix));
+}

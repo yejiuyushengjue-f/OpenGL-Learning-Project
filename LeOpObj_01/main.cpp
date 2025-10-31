@@ -1,6 +1,10 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+
 #include "stb_image.h"
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 #include <iostream>
 
@@ -71,10 +75,10 @@ int main()
 	// 使用顶点缓冲对象（VBO）向OpenGL中传入顶点数据
 	float vertices[] = {
 		//     ---- 位置 ----       ---- 颜色 ----     - 纹理坐标 -
-			 0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,   2.0f, 2.0f,   // 右上
-			 0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,   2.0f, 0.0f,   // 右下
+			 0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,   1.0f, 1.0f,   // 右上
+			 0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,   1.0f, 0.0f,   // 右下
 			-0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f,   0.0f, 0.0f,   // 左下
-			-0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 0.0f,   0.0f, 2.0f    // 左上
+			-0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 0.0f,   0.0f, 1.0f    // 左上
 	};
 
 	unsigned int indices[] = {
@@ -114,6 +118,7 @@ int main()
 	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
 	glEnableVertexAttribArray(2);
 
+	// OpenGL 测试
 	int nrAttributes;
 	glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &nrAttributes);
 	std::cout << "Maximum nr of vertex attributes supported: " << nrAttributes << std::endl;
@@ -121,6 +126,12 @@ int main()
 	GLint maxCombined;
 	glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &maxCombined);
 	std::cout << "Maximum n of texture supported：" << maxCombined << std::endl;
+
+	glm::vec4 vec(1.0f, 0.0f, 0.0f, 1.0f);
+	glm::mat4 trans1 = glm::mat4(1.0f);
+	trans1 = glm::translate(trans1, glm::vec3(1.0f, 1.0f, 0.0f));		// translate() 函数为平移变换函数，会对指定矩阵进行指定向量的平移变换
+	vec = trans1 * vec;
+	std::cout << vec.x << " " << vec.y << " " << vec.z << " " << std::endl;
 
 	// 生成纹理
 	Texture texture1("res/container.jpg", "texture1", GL_TEXTURE_2D);
@@ -130,7 +141,7 @@ int main()
 	texture1.SetTexture(GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER, borderColor);	// 设置纹理环绕方式
 
 	program.use();
-	texture1.BindToUnit(program, 0);
+	texture1.BindToUnit(program, 0);	// 绑定纹理前必须启用 shader program
 	texture2.BindToUnit(program, 1);
 
 	while (!glfwWindowShouldClose(window))	// glfwWindowShouldClose函数在我们每次循环的开始前检查一次GLFW是否被要求退出，如果是的话，该函数返回true，渲染循环将停止运行
@@ -146,6 +157,11 @@ int main()
 		program.SetUniform4f("addColor", sin(timeValue), -cos(timeValue), sin(timeValue - PI /2),1.0f);
 		program.SetFloat("xOffset", sin(timeValue) *0.5f);
 
+		glm::mat4 trans = glm::mat4(1.0f);
+		trans = glm::translate(trans, glm::vec3(0.5f, -0.5f, 0.0f));
+		trans = glm::rotate(trans, timeValue, glm::vec3(0.0f, 0.0f, 1.0f));		// 实际的变换顺序应该与阅读顺序相反
+		program.SetUniformMatrix4fv("transform", 1, false, trans);
+
 		texture1.Use();
 		texture2.Use();
 
@@ -153,6 +169,26 @@ int main()
 
 		glBindVertexArray(VAO);
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);	// 使用线框模式绘制
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		glBindVertexArray(0);
+
+		program.SetUniform4f("addColor", sin(timeValue), -cos(timeValue), sin(timeValue - PI / 2), 1.0f);
+		program.SetFloat("xOffset", sin(timeValue) * 0.5f);
+
+		trans = glm::mat4(1.0f);
+		trans = glm::translate(trans, glm::vec3(-0.5f, 0.5f, 0.0f));
+
+		// Ensure the scale is positive to avoid flipping and unexpected position shifts
+		float scaleValue = sin(timeValue) * 0.5f + 0.5f; // range [0,1]
+		trans = glm::scale(trans, glm::vec3(scaleValue, scaleValue, scaleValue));
+		program.SetUniformMatrix4fv("transform", 1, false, trans);
+
+		texture1.Use();
+		texture2.Use();
+
+		program.SetFloat("mixValue", mixValue);
+
+		glBindVertexArray(VAO);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 		glBindVertexArray(0);
 

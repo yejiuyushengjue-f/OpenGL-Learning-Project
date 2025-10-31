@@ -2,6 +2,9 @@
 #define SHADER_H
 
 #include <glad/glad.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 #include <string>
 #include <fstream>
@@ -20,6 +23,7 @@ public:
 	void SetBool(const std::string& name, bool val) const;
 	void SetFloat(const std::string& name, float val) const;
 	void SetUniform4f(const std::string& name, float val1, float val2, float val3, float val4) const;
+	void SetUniformMatrix4fv(const std::string& name, int count, bool ifTranspose, glm::mat4 matrix) const;
 
 	//ÆäËûº¯Êý£º
 	int GetShaderProgramID() const
