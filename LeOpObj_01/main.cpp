@@ -10,6 +10,7 @@
 
 #include "Shader.h"
 #include "Texture.h"
+#include "Camera.h"
 
 
 const unsigned int SCR_WIDTH = 1600;
@@ -19,9 +20,28 @@ const float PI = 3.1415926;
 
 float mixValue = 0.2;
 
+float deltaTime = 0.0f;
+float lastFrame = 0.0f;
+
+glm::vec3 cameraPos = glm::vec3(0.0f, 0.0f, 3.0f);
+glm::vec3 cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);	// 摄像头的方向向量
+glm::vec3 cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
+
+Camera camera(cameraPos, cameraFront, cameraUp);
+
 void frame_buffer_size_callback(GLFWwindow* window, int width, int height)
 {
 	glViewport(0, 0, width, height);		// glViewport函数前两个参数控制窗口左下角的位置。第三个和第四个参数控制渲染窗口的宽度和高度（像素）
+}
+
+void mouse_callback(GLFWwindow* window, double xPos, double yPos)
+{
+	camera.MoveMouse(xPos, yPos);
+}
+
+void scroll_callback(GLFWwindow* window, double xOffset, double yOffset)
+{
+	camera.Scroll(yOffset);
 }
 
 void processInput(GLFWwindow* window)
@@ -42,6 +62,16 @@ void processInput(GLFWwindow* window)
 		if (mixValue < 0.0f)
 			mixValue = 0.0f;
 	}
+
+	// Camera movement mapped to Camera::MoveDirection
+	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+		camera.Move(Camera::MoveDirection::Forward, deltaTime);
+	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+		camera.Move(Camera::MoveDirection::Backward, deltaTime);
+	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+		camera.Move(Camera::MoveDirection::Left, deltaTime);
+	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+		camera.Move(Camera::MoveDirection::Right, deltaTime);
 }
 
 int main()
@@ -61,6 +91,12 @@ int main()
 	glfwMakeContextCurrent(window);
 
 	glfwSetFramebufferSizeCallback(window, frame_buffer_size_callback);
+
+	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);	// 设置鼠标输入，隐藏光标，并捕捉(Capture)它
+
+	glfwSetCursorPosCallback(window, mouse_callback);			// 注册鼠标位置移动回调函数
+
+	glfwSetScrollCallback(window, scroll_callback);				// 注册缩放回调函数
 
 	// GLAD是用来管理OpenGL的函数指针的，所以在调用任何OpenGL的函数之前我们需要初始化GLAD
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))	// 给GLAD传入了用来加载系统相关的OpenGL函数指针地址的函数
@@ -138,6 +174,19 @@ int main()
 		22, 23, 20
 	};
 
+	glm::vec3 cubePositions[] = {
+		glm::vec3(0.0f,  0.0f,  0.0f),
+		glm::vec3(2.0f,  5.0f, -15.0f),
+		glm::vec3(-1.5f, -2.2f, -2.5f),
+		glm::vec3(-3.8f, -2.0f, -12.3f),
+		glm::vec3(2.4f, -0.4f, -3.5f),
+		glm::vec3(-1.7f,  3.0f, -7.5f),
+		glm::vec3(1.3f, -2.0f, -2.5f),
+		glm::vec3(1.5f,  2.0f, -2.5f),
+		glm::vec3(1.5f,  0.2f, -1.5f),
+		glm::vec3(-1.3f,  1.0f, -1.5f)
+	};
+
 	// 绑定顶点数组对象（VAO）
 	unsigned int VAO;
 	glGenVertexArrays(1, &VAO);
@@ -199,29 +248,30 @@ int main()
 	glm::mat4 model = glm::mat4(1.0f);
 	model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 
-	glm::mat4 view = glm::mat4(1.0f);
-	view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
-
 	glm::mat4 projection = glm::mat4(1.0f);
-	projection = glm::perspective(glm::radians(45.0f), (float)(SCR_WIDTH / SCR_HEIGHT), 0.1f, 100.0f);
+
+	glEnable(GL_DEPTH_TEST);
 
 	while (!glfwWindowShouldClose(window))	// glfwWindowShouldClose函数在我们每次循环的开始前检查一次GLFW是否被要求退出，如果是的话，该函数返回true，渲染循环将停止运行
 	{
 		processInput(window);
 
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);	// glClearColor函数是一个状态设置函数，设置清空屏幕所用的颜色
-		glClear(GL_COLOR_BUFFER_BIT);			// glClear函数则是一个状态使用的函数，清除颜色缓冲之后，整个颜色缓冲都会被填充为glClearColor里所设置的颜色
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);			// glClear函数则是一个状态使用的函数，清除颜色缓冲之后，整个颜色缓冲都会被填充为glClearColor里所设置的颜色
 
 		float timeValue = glfwGetTime();
 
+		deltaTime = timeValue - lastFrame;
+		lastFrame = timeValue;
+
 		// 更新一个uniform之前你必须先使用程序
 		program.SetUniform4f("addColor", sin(timeValue), -cos(timeValue), sin(timeValue - PI /2),1.0f);
-		program.SetFloat("xOffset", sin(timeValue) *0.5f);
-		model = glm::mat4(1.0f);
-		model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
-		model = glm::rotate(model, glm::radians(timeValue * 50.0f), glm::vec3(0.5f, 1.0f, 0.0f));
-		program.SetUniformMatrix4fv("model", 1, false, model);
+		program.SetFloat("xOffset", sin(timeValue) * 0.5f);
+		
+		glm::mat4 view = camera.GetViewMatrix();
 		program.SetUniformMatrix4fv("view", 1, false, view);
+
+		projection = glm::perspective(glm::radians(camera.GetFov()), 800.0f / 600.0f, 0.1f, 100.0f);
 		program.SetUniformMatrix4fv("projection", 1, false, projection);
 
 		texture1.Use();
@@ -231,7 +281,18 @@ int main()
 
 		glBindVertexArray(VAO);
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);	// 使用线框模式绘制
-		glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+		for (int i = 0; i < 10; i++)
+		{
+			model = glm::mat4(1.0f);
+			model = glm::translate(model, cubePositions[i]);
+			float angle = 20.0f * i;
+			if (i == 0 || i % 3 == 0)
+				angle += timeValue * 50.0f;
+			model = glm::rotate(model, glm::radians(angle), glm::vec3(1.0f, 0.3f, 0.5f));
+			program.SetUniformMatrix4fv("model", 1, false, model);
+
+			glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+		}
 		glBindVertexArray(0);
 
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
