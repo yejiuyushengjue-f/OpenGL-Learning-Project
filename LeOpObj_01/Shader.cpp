@@ -96,15 +96,28 @@ void Shader::SetFloat(const std::string& name, float val) const
 	glUniform1f(FindUniformLocation(name), val);
 }
 
-void Shader::SetUniform4f(const std::string& name, float val1, float val2, float val3, float val4) const
+void Shader::SetUniform4f(const std::string& name, const glm::vec4& vec) const
 {
-	glUniform4f(FindUniformLocation(name), val1, val2, val3, val4);
+	glUniform4f(FindUniformLocation(name), vec.x, vec.y, vec.z, vec.w);
 }
 
-void Shader::SetUniformMatrix4fv(const std::string& name, int count, bool ifTranspose, glm::mat4 matrix) const
+void Shader::SetUniformMatrix4fv(const std::string& name, int count, bool ifTranspose, const glm::mat4& matrix) const
 {
 	if (ifTranspose)
 		glUniformMatrix4fv(FindUniformLocation(name), count, GL_TRUE, glm::value_ptr(matrix));
 	else
 		glUniformMatrix4fv(FindUniformLocation(name), count, GL_FALSE, glm::value_ptr(matrix));
+}
+
+void Shader::SetUniformMatrix3fv(const std::string& name, int count, bool ifTranspose, const glm::mat3& matrix) const
+{
+	if (ifTranspose)
+		glUniformMatrix3fv(FindUniformLocation(name), count, GL_TRUE, glm::value_ptr(matrix));
+	else
+		glUniformMatrix3fv(FindUniformLocation(name), count, GL_FALSE, glm::value_ptr(matrix));
+}
+
+void Shader::SetVec3f(const std::string& name, const glm::vec3& vec)
+{
+	glUniform3f(FindUniformLocation(name), vec.x, vec.y, vec.z);
 }

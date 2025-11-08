@@ -51,5 +51,6 @@
   <ItemGroup>
     <None Include="Shader\vertex.shader" />
     <None Include="Shader\fragment.shader" />
+    <None Include="Shader\lightfragment.shader" />
   </ItemGroup>
 </Project>

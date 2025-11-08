@@ -22,8 +22,10 @@ public:
 	void SetInt(const std::string& name, int val) const;
 	void SetBool(const std::string& name, bool val) const;
 	void SetFloat(const std::string& name, float val) const;
-	void SetUniform4f(const std::string& name, float val1, float val2, float val3, float val4) const;
-	void SetUniformMatrix4fv(const std::string& name, int count, bool ifTranspose, glm::mat4 matrix) const;
+	void SetUniform4f(const std::string& name, const glm::vec4& vec) const;
+	void SetUniformMatrix4fv(const std::string& name, int count, bool ifTranspose, const glm::mat4& matrix) const;
+	void SetUniformMatrix3fv(const std::string& name, int count, bool ifTranspose, const glm::mat3& matrix) const;
+	void SetVec3f(const std::string& name, const glm::vec3& vec);
 
 	//ÆäËûº¯Êý£º
 	int GetShaderProgramID() const

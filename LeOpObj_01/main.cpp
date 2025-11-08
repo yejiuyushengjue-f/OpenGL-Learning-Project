@@ -94,13 +94,13 @@ int main()
 
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);	// 设置鼠标输入，隐藏光标，并捕捉(Capture)它
 
-	glfwSetCursorPosCallback(window, mouse_callback);			// 注册鼠标位置移动回调函数
+	glfwSetCursorPosCallback(window, mouse_callback);				// 注册鼠标位置移动回调函数
 
-	glfwSetScrollCallback(window, scroll_callback);				// 注册缩放回调函数
+	glfwSetScrollCallback(window, scroll_callback);					// 注册缩放回调函数
 
 	// GLAD是用来管理OpenGL的函数指针的，所以在调用任何OpenGL的函数之前我们需要初始化GLAD
-	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))	// 给GLAD传入了用来加载系统相关的OpenGL函数指针地址的函数
-	{															// GLFW给我们的是glfwGetProcAddress，它根据我们编译的系统定义了正确的函数
+	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))		// 给GLAD传入了用来加载系统相关的OpenGL函数指针地址的函数
+	{																// GLFW给我们的是glfwGetProcAddress，它根据我们编译的系统定义了正确的函数
 		std::cout << "Failed to initialize GLAD" << std::endl;
 		return -1;
 	}
@@ -110,42 +110,42 @@ int main()
 
 	// 使用顶点缓冲对象（VBO）向OpenGL中传入顶点数据
 	float vertices[] = {
-		// 位置坐标 (x, y, z)      颜色 (r, g, b)       纹理坐标 (s, t)
+		// 位置坐标 (x, y, z)
 		// 前面 (Z = -0.5)
-		-0.5f, -0.5f, -0.5f,  1.0f, 0.0f, 0.0f,  0.0f, 0.0f,  // 0
-		 0.5f, -0.5f, -0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 0.0f,  // 1
-		 0.5f,  0.5f, -0.5f,  0.0f, 0.0f, 1.0f,  1.0f, 1.0f,  // 2
-		-0.5f,  0.5f, -0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 1.0f,  // 3
+		-0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f,
+		 0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f,
+		 0.5f,  0.5f, -0.5f, 0.0f, 0.0f, -1.0f,
+		-0.5f,  0.5f, -0.5f, 0.0f, 0.0f, -1.0f,
 
 		// 后面 (Z = 0.5)
-		-0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 0.0f,  0.0f, 0.0f,  // 4
-		 0.5f, -0.5f,  0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 0.0f,  // 5
-		 0.5f,  0.5f,  0.5f,  0.0f, 0.0f, 1.0f,  1.0f, 1.0f,  // 6
-		-0.5f,  0.5f,  0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 1.0f,  // 7
+		-0.5f, -0.5f,  0.5f, 0.0f, 0.0f, 1.0f,
+		 0.5f, -0.5f,  0.5f, 0.0f, 0.0f, 1.0f,
+		 0.5f,  0.5f,  0.5f, 0.0f, 0.0f, 1.0f,
+		-0.5f,  0.5f,  0.5f, 0.0f, 0.0f, 1.0f,
 
 		// 左面 (X = -0.5)
-		-0.5f, -0.5f, -0.5f,  0.0f, 0.0f, 1.0f,  0.0f, 1.0f,  // 8 (与顶点0位置相同，但颜色纹理不同)
-		-0.5f,  0.5f, -0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 1.0f,  // 9 (与顶点3位置相同，但颜色纹理不同)
-		-0.5f,  0.5f,  0.5f,  1.0f, 0.0f, 0.0f,  1.0f, 0.0f,  // 10 (与顶点7位置相同，但颜色纹理不同)
-		-0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 0.0f,  // 11 (与顶点4位置相同，但颜色纹理不同)
+		-0.5f, -0.5f, -0.5f, -1.0f, 0.0f, 0.0f,
+		-0.5f,  0.5f, -0.5f, -1.0f, 0.0f, 0.0f,
+		-0.5f,  0.5f,  0.5f, -1.0f, 0.0f, 0.0f,
+		-0.5f, -0.5f,  0.5f, -1.0f, 0.0f, 0.0f,
 
 		// 右面 (X = 0.5)
-		 0.5f, -0.5f, -0.5f,  0.0f, 0.0f, 1.0f,  0.0f, 1.0f,  // 12 (与顶点1位置相同，但颜色纹理不同)
-		 0.5f,  0.5f, -0.5f,  1.0f, 1.0f, 0.0f,  1.0f, 1.0f,  // 13 (与顶点2位置相同，但颜色纹理不同)
-		 0.5f,  0.5f,  0.5f,  1.0f, 1.0f, 0.0f,  1.0f, 0.0f,  // 14 (与顶点6位置相同，但颜色纹理不同)
-		 0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 0.0f,  // 15 (与顶点5位置相同，但颜色纹理不同)
+		 0.5f, -0.5f, -0.5f, 1.0f, 0.0f, 0.0f,
+		 0.5f,  0.5f, -0.5f, 1.0f, 0.0f, 0.0f,
+		 0.5f,  0.5f,  0.5f, 1.0f, 0.0f, 0.0f,
+		 0.5f, -0.5f,  0.5f, 1.0f, 0.0f, 0.0f,
 
 		 // 底面 (Y = -0.5)
-		 -0.5f, -0.5f, -0.5f,  0.0f, 1.0f, 1.0f,  0.0f, 1.0f,  // 16 (与顶点0位置相同，但颜色纹理不同)
-		  0.5f, -0.5f, -0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 1.0f,  // 17 (与顶点1位置相同，但颜色纹理不同)
-		  0.5f, -0.5f,  0.5f,  1.0f, 1.0f, 0.0f,  1.0f, 0.0f,  // 18 (与顶点5位置相同，但颜色纹理不同)
-		 -0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 0.0f,  // 19 (与顶点4位置相同，但颜色纹理不同)
+		 -0.5f, -0.5f, -0.5f, 0.0f, -1.0f, 0.0f,
+		  0.5f, -0.5f, -0.5f, 0.0f, -1.0f, 0.0f,
+		  0.5f, -0.5f,  0.5f, 0.0f, -1.0f, 0.0f,
+		 -0.5f, -0.5f,  0.5f, 0.0f, -1.0f, 0.0f,
 
 		 // 顶面 (Y = 0.5)
-		 -0.5f,  0.5f, -0.5f,  0.0f, 1.0f, 1.0f,  0.0f, 1.0f,  // 20 (与顶点3位置相同，但颜色纹理不同)
-		  0.5f,  0.5f, -0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 1.0f,  // 21 (与顶点2位置相同，但颜色纹理不同)
-		  0.5f,  0.5f,  0.5f,  1.0f, 1.0f, 0.0f,  1.0f, 0.0f,  // 22 (与顶点6位置相同，但颜色纹理不同)
-		 -0.5f,  0.5f,  0.5f,  1.0f, 0.0f, 1.0f,  0.0f, 0.0f   // 23 (与顶点7位置相同，但颜色纹理不同)
+		 -0.5f,  0.5f, -0.5f, 0.0f, 1.0f, 0.0f,
+		  0.5f,  0.5f, -0.5f, 0.0f, 1.0f, 0.0f,
+		  0.5f,  0.5f,  0.5f, 0.0f, 1.0f, 0.0f,
+		 -0.5f,  0.5f,  0.5f, 0.0f, 1.0f, 0.0f
 	};
 
 	unsigned int indices[] = {
@@ -208,55 +208,52 @@ int main()
 
 	// 告诉OpenGL该如何解析顶点数据（应用到逐个顶点属性上）
 	// 顶点属性
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);	// 以顶点属性位置值作为参数，启用顶点属性
 
-	// 颜色属性
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
-
-	// 纹理坐标属性
-	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-	glEnableVertexAttribArray(2);
-
-	// OpenGL 测试
-	int nrAttributes;
-	glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &nrAttributes);
-	std::cout << "Maximum nr of vertex attributes supported: " << nrAttributes << std::endl;
-
-	GLint maxCombined;
-	glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &maxCombined);
-	std::cout << "Maximum n of texture supported：" << maxCombined << std::endl;
-
-	glm::vec4 vec(1.0f, 0.0f, 0.0f, 1.0f);
-	glm::mat4 trans1 = glm::mat4(1.0f);
-	trans1 = glm::translate(trans1, glm::vec3(1.0f, 1.0f, 0.0f));		// translate() 函数为平移变换函数，会对指定矩阵进行指定向量的平移变换
-	vec = trans1 * vec;
-	std::cout << vec.x << " " << vec.y << " " << vec.z << " " << std::endl;
-
-	// 生成纹理
-	Texture texture1("res/container.jpg", "texture1", GL_TEXTURE_2D);
-	Texture texture2("res/awesomeface.png", "texture2", GL_TEXTURE_2D);
-
-	float borderColor[] = { 1.0f, 1.0f, 1.0f, 0.5f };
-	texture1.SetTexture(GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER, borderColor);	// 设置纹理环绕方式
-
+	
 	program.use();
-	texture1.BindToUnit(program, 0);	// 绑定纹理前必须启用 shader program
-	texture2.BindToUnit(program, 1);
-
+	glm::vec3 lightColor = glm::vec3(glm::vec3(0.9f, 0.8f, 0.7f));
+	program.SetVec3f("lightColor", lightColor);
+	program.SetVec3f("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
+	
 	glm::mat4 model = glm::mat4(1.0f);
 	model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 
+	glm::mat4 view = glm::mat4(1.0f);
 	glm::mat4 projection = glm::mat4(1.0f);
 
 	glEnable(GL_DEPTH_TEST);
+
+	// 光源的加载
+	Shader lightprogram("Shader/vertex.shader", "Shader/lightfragment.shader");
+
+	unsigned int lightVAO;
+	glGenVertexArrays(1, &lightVAO);
+	glBindVertexArray(lightVAO);
+
+	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+	// Bind the element buffer to the light VAO so glDrawElements can be used
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+
+	// 顶点属性
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);	// 以顶点属性位置值作为参数，启用顶点属性
+
+	glm::vec3 lightPos = glm::vec3(1.2f, 1.0f, 2.0f);
+
+	glm::mat4 model2 = glm::mat4(1.0f);
+	model2 = glm::mat4(1.0f);
+	model2 = glm::translate(model2, lightPos);
+	model2 = glm::scale(model2, glm::vec3(0.2f));
 
 	while (!glfwWindowShouldClose(window))	// glfwWindowShouldClose函数在我们每次循环的开始前检查一次GLFW是否被要求退出，如果是的话，该函数返回true，渲染循环将停止运行
 	{
 		processInput(window);
 
-		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);	// glClearColor函数是一个状态设置函数，设置清空屏幕所用的颜色
+		glClearColor(0.1f, 0.1f, 0.1f, 1.0f);	// glClearColor函数是一个状态设置函数，设置清空屏幕所用的颜色
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);			// glClear函数则是一个状态使用的函数，清除颜色缓冲之后，整个颜色缓冲都会被填充为glClearColor里所设置的颜色
 
 		float timeValue = glfwGetTime();
@@ -264,23 +261,30 @@ int main()
 		deltaTime = timeValue - lastFrame;
 		lastFrame = timeValue;
 
-		// 更新一个uniform之前你必须先使用程序
-		program.SetUniform4f("addColor", sin(timeValue), -cos(timeValue), sin(timeValue - PI /2),1.0f);
-		program.SetFloat("xOffset", sin(timeValue) * 0.5f);
-		
-		glm::mat4 view = camera.GetViewMatrix();
+		// --- Update dynamic light position first (do not accumulate model2) ---
+		lightPos.x = 1.0f + sin(timeValue) * 2.0f;
+		lightPos.y = sin(timeValue /2.0f) * 1.0f;
+		// Rebuild model2 from identity each frame so transforms don't accumulate
+		model2 = glm::mat4(1.0f);
+		model2 = glm::translate(model2, lightPos);
+		model2 = glm::scale(model2, glm::vec3(0.2f));
+
+		// --- Use object shader and upload lightPos after updating it ---
+		program.use();
+
+		program.SetUniformMatrix4fv("model", 1, false, model);
+
+		view = camera.GetViewMatrix();
 		program.SetUniformMatrix4fv("view", 1, false, view);
 
-		projection = glm::perspective(glm::radians(camera.GetFov()), 800.0f / 600.0f, 0.1f, 100.0f);
+		projection = glm::perspective(glm::radians(camera.GetFov()), (float)SCR_WIDTH / SCR_HEIGHT, 0.1f, 100.0f);
 		program.SetUniformMatrix4fv("projection", 1, false, projection);
 
-		texture1.Use();
-		texture2.Use();
-
-		program.SetFloat("mixValue", mixValue);
+		// upload the updated light position to the object shader
+		program.SetVec3f("lightPos", lightPos);
+		program.SetVec3f("viewPos", camera.GetPosition());
 
 		glBindVertexArray(VAO);
-		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);	// 使用线框模式绘制
 		for (int i = 0; i < 10; i++)
 		{
 			model = glm::mat4(1.0f);
@@ -291,11 +295,26 @@ int main()
 			model = glm::rotate(model, glm::radians(angle), glm::vec3(1.0f, 0.3f, 0.5f));
 			program.SetUniformMatrix4fv("model", 1, false, model);
 
+			// 在 CPU 端实现法线矩阵的计算
+			glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
+			program.SetUniformMatrix3fv("normalMatrix", 1, false, normalMatrix);
+
 			glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
 		}
 		glBindVertexArray(0);
 
-		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		lightprogram.use();
+
+		// 设置光源的 model、view、projection 矩阵（之前只设置了 model，导致光源未按相机变换显示）
+		lightprogram.SetUniformMatrix4fv("model", 1, false, model2);
+		lightprogram.SetUniformMatrix4fv("view", 1, false, view);
+		lightprogram.SetUniformMatrix4fv("projection", 1, false, projection);
+
+		lightprogram.SetVec3f("lightColor", lightColor);
+
+		glBindVertexArray(lightVAO);
+		// Draw the light cube using the element array (36 indices)
+		glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
 
 		glfwSwapBuffers(window);	// glfwSwapBuffers函数会交换颜色缓冲
 		glfwPollEvents();			// glfwPollEvents函数检查有没有触发什么事件（比如键盘输入、鼠标移动等）、更新窗口状态，并调用对应的回调函数

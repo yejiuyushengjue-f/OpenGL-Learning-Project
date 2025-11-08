@@ -1,25 +1,21 @@
 #version 330 core
 
 layout(location = 0) in vec3 aPos;
-layout(location = 1) in vec3 aColor;
-layout(location = 2) in vec2 aTexCoord;
+layout(location = 1) in vec3 aNormal;
 
-uniform float xOffset;
+out vec3 Normal;
+out vec3 FragPos;
 
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
 
-out vec4 vertexColor;
-out vec3 ourColor;
-out vec3 ourVertex;
-out vec2 TexCoord;
+uniform mat3 normalMatrix;
 
 void main()
 {
-	vec3 Pos = vec3(aPos.x + xOffset, aPos.y, aPos.z);
-	gl_Position = projection * view * model * vec4(Pos,1.0f);
-	ourColor = aColor;
-	ourVertex = aPos;
-	TexCoord = aTexCoord;
+	gl_Position = projection * view * model * vec4(aPos, 1.0f);
+	FragPos = vec3(model * vec4(aPos, 1.0f));
+	// Transform normal by the inverse-transpose of the model matrix to keep it correct in world space
+	Normal = normalMatrix * aNormal;
 }
