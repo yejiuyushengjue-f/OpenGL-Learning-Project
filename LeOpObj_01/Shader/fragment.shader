@@ -22,8 +22,8 @@ void main()
 
 	float specularStrength = 0.3f;
 	vec3 viewDir = normalize(viewPos - FragPos);
-	vec3 reflectDir = reflect(-lightDir, norm);
-	float spec = pow(max(dot(viewDir, reflectDir), 0.0f), 32);
+	vec3 halfwayDir = normalize(lightDir + viewDir);
+	float spec = pow(max(dot(viewDir, halfwayDir), 0.0f), 64);
 	vec3 specular = specularStrength * spec * lightColor;
 
 	vec3 result = (specular + diffuse + ambient) * objectColor;
