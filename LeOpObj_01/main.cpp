@@ -215,8 +215,6 @@ int main()
 	glEnableVertexAttribArray(1);
 	
 	program.use();
-	glm::vec3 lightColor = glm::vec3(glm::vec3(0.9f, 0.8f, 0.7f));
-	program.SetVec3f("lightColor", lightColor);
 	program.SetVec3f("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
 	
 	glm::mat4 model = glm::mat4(1.0f);
@@ -269,6 +267,15 @@ int main()
 		model2 = glm::translate(model2, lightPos);
 		model2 = glm::scale(model2, glm::vec3(0.2f));
 
+		glm::vec3 lightColor = glm::vec3(1.0f);
+		lightColor.x = abs(sin(timeValue * 2.0f));
+		lightColor.y = abs(sin(timeValue * 0.7f));
+		lightColor.z = abs(sin(timeValue * 1.3f));
+
+		glm::vec3 diffuseColor = lightColor * glm::vec3(0.5f); // 降低影响
+		glm::vec3 ambientColor = diffuseColor * glm::vec3(0.2f); // 很低的影响
+		glm::vec3 specularColor = glm::vec3(1.0f, 1.0f, 1.0f);
+
 		// --- Use object shader and upload lightPos after updating it ---
 		program.use();
 
@@ -281,9 +288,19 @@ int main()
 		program.SetUniformMatrix4fv("projection", 1, false, projection);
 
 		// upload the updated light position to the object shader
-		program.SetVec3f("lightPos", lightPos);
+		program.SetVec3f("light.position", lightPos);
 		program.SetVec3f("viewPos", camera.GetPosition());
 
+		program.SetVec3f("material.ambient", ambientColor);
+		program.SetVec3f("material.diffuse", diffuseColor);
+		program.SetVec3f("material.specular", specularColor);
+		program.SetFloat("material.shininess", 32.0f);
+
+		program.SetVec3f("light.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
+		program.SetVec3f("light.diffuse", glm::vec3(0.5f, 0.5f, 0.5f));
+		program.SetVec3f("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
+
+		
 		glBindVertexArray(VAO);
 		for (int i = 0; i < 10; i++)
 		{
