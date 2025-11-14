@@ -10,7 +10,7 @@
 class Camera
 {
 public:
-	enum class MoveDirection { Forward, Backward, Left, Right };
+	enum class MoveDirection { Forward, Backward, Left, Right, Up, Down };
 
 	// Constructs a Camera. Optionally pass initial mouse center coordinates (centerX, centerY).
 	// If not provided, m_lastX/m_lastY will be set on first mouse callback.

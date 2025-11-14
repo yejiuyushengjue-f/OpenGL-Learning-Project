@@ -19,6 +19,7 @@ public:
     void SetTexture(GLenum dir, GLenum solution, float* borderColor = nullptr);     // 设置纹理的各种属性
     void BindToUnit(const Shader& program, unsigned int pos);                       // 绑定纹理在 OpenGL 中的位置    // 该绑定要求 shader program 已被启用
     void Use();     // 激活使用纹理
+    const unsigned int GetID() const { return m_ID; }
 
 private:
     unsigned int m_ID, m_Unit;

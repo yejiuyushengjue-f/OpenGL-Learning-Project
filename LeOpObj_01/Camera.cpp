@@ -69,6 +69,11 @@ void Camera::Move(MoveDirection direction, float deltaTime)
 		m_Pos -= right * velocity;
 	if (direction == MoveDirection::Right)
 		m_Pos += right * velocity;
+	// Move vertically along world up to keep view unchanged
+	if (direction == MoveDirection::Up)
+		m_Pos += m_WorldUp * velocity;
+	if (direction == MoveDirection::Down)
+		m_Pos -= m_WorldUp * velocity;
 }
 
 void Camera::UpdateMouseSensitivity(float newSensitivity)

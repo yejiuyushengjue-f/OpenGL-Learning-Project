@@ -72,6 +72,11 @@ void processInput(GLFWwindow* window)
 		camera.Move(Camera::MoveDirection::Left, deltaTime);
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
 		camera.Move(Camera::MoveDirection::Right, deltaTime);
+	// Move vertically while Space (up) or Left Control (down) is held
+	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
+		camera.Move(Camera::MoveDirection::Up, deltaTime);
+	if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS)
+		camera.Move(Camera::MoveDirection::Down, deltaTime);
 }
 
 int main()
@@ -112,40 +117,40 @@ int main()
 	float vertices[] = {
 		// 位置坐标 (x, y, z)
 		// 前面 (Z = -0.5)
-		-0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f,
-		 0.5f, -0.5f, -0.5f, 0.0f, 0.0f, -1.0f,
-		 0.5f,  0.5f, -0.5f, 0.0f, 0.0f, -1.0f,
-		-0.5f,  0.5f, -0.5f, 0.0f, 0.0f, -1.0f,
+		-0.5f, -0.5f, -0.5f,	 0.0f, 0.0f, -1.0f,		 0.0f, 0.0f,
+		 0.5f, -0.5f, -0.5f,	 0.0f, 0.0f, -1.0f,		 1.0f, 0.0f,
+		 0.5f,  0.5f, -0.5f,	 0.0f, 0.0f, -1.0f,		 1.0f, 1.0f,
+		-0.5f,  0.5f, -0.5f,	 0.0f, 0.0f, -1.0f,		 0.0f, 1.0f,
 
 		// 后面 (Z = 0.5)
-		-0.5f, -0.5f,  0.5f, 0.0f, 0.0f, 1.0f,
-		 0.5f, -0.5f,  0.5f, 0.0f, 0.0f, 1.0f,
-		 0.5f,  0.5f,  0.5f, 0.0f, 0.0f, 1.0f,
-		-0.5f,  0.5f,  0.5f, 0.0f, 0.0f, 1.0f,
+		-0.5f, -0.5f,  0.5f,	 0.0f, 0.0f, 1.0f,		 0.0f, 0.0f,
+		 0.5f, -0.5f,  0.5f,	 0.0f, 0.0f, 1.0f,		 1.0f, 0.0f,
+		 0.5f,  0.5f,  0.5f,	 0.0f, 0.0f, 1.0f,		 1.0f, 1.0f,
+		-0.5f,  0.5f,  0.5f,	 0.0f, 0.0f, 1.0f,		 0.0f, 1.0f,
 
 		// 左面 (X = -0.5)
-		-0.5f, -0.5f, -0.5f, -1.0f, 0.0f, 0.0f,
-		-0.5f,  0.5f, -0.5f, -1.0f, 0.0f, 0.0f,
-		-0.5f,  0.5f,  0.5f, -1.0f, 0.0f, 0.0f,
-		-0.5f, -0.5f,  0.5f, -1.0f, 0.0f, 0.0f,
+		-0.5f, -0.5f, -0.5f,	 -1.0f, 0.0f, 0.0f,		 0.0f, 0.0f,
+		-0.5f,  0.5f, -0.5f,	 -1.0f, 0.0f, 0.0f,		 1.0f, 0.0f,
+		-0.5f,  0.5f,  0.5f,	 -1.0f, 0.0f, 0.0f,		 1.0f, 1.0f,
+		-0.5f, -0.5f,  0.5f,	 -1.0f, 0.0f, 0.0f,		 0.0f, 1.0f,
 
 		// 右面 (X = 0.5)
-		 0.5f, -0.5f, -0.5f, 1.0f, 0.0f, 0.0f,
-		 0.5f,  0.5f, -0.5f, 1.0f, 0.0f, 0.0f,
-		 0.5f,  0.5f,  0.5f, 1.0f, 0.0f, 0.0f,
-		 0.5f, -0.5f,  0.5f, 1.0f, 0.0f, 0.0f,
+		 0.5f, -0.5f, -0.5f,	 1.0f, 0.0f, 0.0f,		 0.0f, 0.0f,
+		 0.5f,  0.5f, -0.5f,	 1.0f, 0.0f, 0.0f,		 1.0f, 0.0f,
+		 0.5f,  0.5f,  0.5f,	 1.0f, 0.0f, 0.0f,		 1.0f, 1.0f,
+		 0.5f, -0.5f,  0.5f,	 1.0f, 0.0f, 0.0f,		 0.0f, 1.0f,
 
 		 // 底面 (Y = -0.5)
-		 -0.5f, -0.5f, -0.5f, 0.0f, -1.0f, 0.0f,
-		  0.5f, -0.5f, -0.5f, 0.0f, -1.0f, 0.0f,
-		  0.5f, -0.5f,  0.5f, 0.0f, -1.0f, 0.0f,
-		 -0.5f, -0.5f,  0.5f, 0.0f, -1.0f, 0.0f,
+		 -0.5f, -0.5f, -0.5f,	 0.0f, -1.0f, 0.0f,		 0.0f, 0.0f,
+		  0.5f, -0.5f, -0.5f,	 0.0f, -1.0f, 0.0f,		 1.0f, 0.0f,
+		  0.5f, -0.5f,  0.5f,	 0.0f, -1.0f, 0.0f,		 1.0f, 1.0f,
+		 -0.5f, -0.5f,  0.5f,	 0.0f, -1.0f, 0.0f,		 0.0f, 1.0f,
 
 		 // 顶面 (Y = 0.5)
-		 -0.5f,  0.5f, -0.5f, 0.0f, 1.0f, 0.0f,
-		  0.5f,  0.5f, -0.5f, 0.0f, 1.0f, 0.0f,
-		  0.5f,  0.5f,  0.5f, 0.0f, 1.0f, 0.0f,
-		 -0.5f,  0.5f,  0.5f, 0.0f, 1.0f, 0.0f
+		 -0.5f,  0.5f, -0.5f,	 0.0f, 1.0f, 0.0f,		 0.0f, 0.0f,
+		  0.5f,  0.5f, -0.5f,	 0.0f, 1.0f, 0.0f,		 1.0f, 0.0f,
+		  0.5f,  0.5f,  0.5f,	 0.0f, 1.0f, 0.0f,		 1.0f, 1.0f,
+		 -0.5f,  0.5f,  0.5f,	 0.0f, 1.0f, 0.0f,		 0.0f, 1.0f
 	};
 
 	unsigned int indices[] = {
@@ -208,14 +213,35 @@ int main()
 
 	// 告诉OpenGL该如何解析顶点数据（应用到逐个顶点属性上）
 	// 顶点属性
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);	// 以顶点属性位置值作为参数，启用顶点属性
 
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
-	
+
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
+
 	program.use();
 	program.SetVec3f("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
+
+	Texture diffuseMap("res/container2.png", "material.diffuse", GL_TEXTURE_2D);
+	if (diffuseMap.GetID() == 0) {
+		std::cout << "Failed to load diffuse map!" << std::endl;
+	}
+	diffuseMap.BindToUnit(program, 0);
+
+	Texture specularMap("res/container2_specular.png", "material.specular", GL_TEXTURE_2D);
+	if (specularMap.GetID() == 0) {
+		std::cout << "Failed to load specular map!" << std::endl;
+	}
+	specularMap.BindToUnit(program, 1);  // 使用纹理单元1
+
+	Texture emissionMap("res/matrix.jpg", "material.emission", GL_TEXTURE_2D);
+	if (emissionMap.GetID() == 0) {
+		std::cout << "Failed to load emission map!" << std::endl;
+	}
+	emissionMap.BindToUnit(program, 2);
 	
 	glm::mat4 model = glm::mat4(1.0f);
 	model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
@@ -237,7 +263,7 @@ int main()
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
 
 	// 顶点属性
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);	// 以顶点属性位置值作为参数，启用顶点属性
 
 	glm::vec3 lightPos = glm::vec3(1.2f, 1.0f, 2.0f);
@@ -272,10 +298,6 @@ int main()
 		lightColor.y = abs(sin(timeValue * 0.7f));
 		lightColor.z = abs(sin(timeValue * 1.3f));
 
-		glm::vec3 diffuseColor = lightColor * glm::vec3(0.5f); // 降低影响
-		glm::vec3 ambientColor = diffuseColor * glm::vec3(0.2f); // 很低的影响
-		glm::vec3 specularColor = glm::vec3(1.0f, 1.0f, 1.0f);
-
 		// --- Use object shader and upload lightPos after updating it ---
 		program.use();
 
@@ -291,15 +313,22 @@ int main()
 		program.SetVec3f("light.position", lightPos);
 		program.SetVec3f("viewPos", camera.GetPosition());
 
-		program.SetVec3f("material.ambient", ambientColor);
-		program.SetVec3f("material.diffuse", diffuseColor);
-		program.SetVec3f("material.specular", specularColor);
-		program.SetFloat("material.shininess", 32.0f);
+		// NOTE: material.diffuse and material.specular are samplers (bound via Texture::BindToUnit).
+		// Do NOT set them as vec3 here — that causes uniform type mismatch errors.
+		// Set only the shininess (float) when using texture-based material properties.
+		program.SetFloat("material.shininess",32.0f);
 
 		program.SetVec3f("light.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
 		program.SetVec3f("light.diffuse", glm::vec3(0.5f, 0.5f, 0.5f));
 		program.SetVec3f("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
 
+		diffuseMap.Use();
+		specularMap.Use();
+		emissionMap.Use();
+
+		program.SetFloat("matrixlight", (1.0 + sin(timeValue)) / 2 + 0.5);
+		program.SetFloat("matrixmove", timeValue);
+		
 		
 		glBindVertexArray(VAO);
 		for (int i = 0; i < 10; i++)
