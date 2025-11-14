@@ -13,7 +13,7 @@ struct Material
 {
 	sampler2D diffuse;
 	sampler2D specular;
-	sampler2D emission;
+
 	float shininess;
 };
 
@@ -24,7 +24,7 @@ uniform float matrixmove;
 
 struct Light
 {
-	vec3 position;
+	vec3 direction;
 	
 	vec3 ambient;
 	vec3 diffuse;
@@ -40,7 +40,7 @@ void main()
 
 	// diffuse 分量
 	vec3 norm = normalize(Normal);
-	vec3 lightDir = normalize(light.position - FragPos);
+	vec3 lightDir = normalize(-light.direction);
 	float diff = max(dot(norm, lightDir), 0.0f);
 	vec3 diffuse = (vec3(texture(material.diffuse, TexCoords)) * diff) * light.diffuse;
 
@@ -50,10 +50,7 @@ void main()
 	// Use surface normal for Blinn-Phong specular term
 	float spec = pow(max(dot(norm, halfwayDir), 0.0f), material.shininess);
 	vec3 specular = (vec3(texture(material.specular, TexCoords)) * spec) * light.specular;
-	
-	// emission 分量
-	vec3 emission = matrixlight * texture(material.emission, vec2(TexCoords.x, TexCoords.y + matrixmove)).rgb;
 
-	vec3 result = specular + diffuse + ambient + emission;
+	vec3 result = specular + diffuse + ambient;
 	FragColor = vec4(result, 1.0f);
 }

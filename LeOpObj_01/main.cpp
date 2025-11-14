@@ -236,12 +236,6 @@ int main()
 		std::cout << "Failed to load specular map!" << std::endl;
 	}
 	specularMap.BindToUnit(program, 1);  // 使用纹理单元1
-
-	Texture emissionMap("res/matrix.jpg", "material.emission", GL_TEXTURE_2D);
-	if (emissionMap.GetID() == 0) {
-		std::cout << "Failed to load emission map!" << std::endl;
-	}
-	emissionMap.BindToUnit(program, 2);
 	
 	glm::mat4 model = glm::mat4(1.0f);
 	model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
@@ -310,7 +304,7 @@ int main()
 		program.SetUniformMatrix4fv("projection", 1, false, projection);
 
 		// upload the updated light position to the object shader
-		program.SetVec3f("light.position", lightPos);
+		program.SetVec3f("light.direction", glm::vec3(-0.2f, -1.0f, -0.3f));
 		program.SetVec3f("viewPos", camera.GetPosition());
 
 		// NOTE: material.diffuse and material.specular are samplers (bound via Texture::BindToUnit).
@@ -324,11 +318,6 @@ int main()
 
 		diffuseMap.Use();
 		specularMap.Use();
-		emissionMap.Use();
-
-		program.SetFloat("matrixlight", (1.0 + sin(timeValue)) / 2 + 0.5);
-		program.SetFloat("matrixmove", timeValue);
-		
 		
 		glBindVertexArray(VAO);
 		for (int i = 0; i < 10; i++)
