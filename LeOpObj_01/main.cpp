@@ -236,6 +236,13 @@ int main()
 		std::cout << "Failed to load specular map!" << std::endl;
 	}
 	specularMap.BindToUnit(program, 1);  // 使用纹理单元1
+
+	Texture spotlightMap("res/cc.jpg", "spotlightMap", GL_TEXTURE_2D);
+	if (spotlightMap.GetID() == 0) {
+		std::cout << "Failed to load specular map!" << std::endl;
+	}
+	spotlightMap.BindToUnit(program, 2);
+
 	
 	glm::mat4 model = glm::mat4(1.0f);
 	model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
@@ -260,12 +267,14 @@ int main()
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);	// 以顶点属性位置值作为参数，启用顶点属性
 
-	glm::vec3 lightPos = glm::vec3(1.2f, 1.0f, 2.0f);
+	glm::vec3 pointLightPositions[] = {
+		glm::vec3(0.7f,  0.2f,  2.0f),
+		glm::vec3(2.3f, -3.3f, -4.0f),
+		glm::vec3(-4.0f,  2.0f, -12.0f),
+		glm::vec3(0.0f,  0.0f, -3.0f)
+	};
 
 	glm::mat4 model2 = glm::mat4(1.0f);
-	model2 = glm::mat4(1.0f);
-	model2 = glm::translate(model2, lightPos);
-	model2 = glm::scale(model2, glm::vec3(0.2f));
 
 	while (!glfwWindowShouldClose(window))	// glfwWindowShouldClose函数在我们每次循环的开始前检查一次GLFW是否被要求退出，如果是的话，该函数返回true，渲染循环将停止运行
 	{
@@ -279,13 +288,11 @@ int main()
 		deltaTime = timeValue - lastFrame;
 		lastFrame = timeValue;
 
-		// --- Update dynamic light position first (do not accumulate model2) ---
-		lightPos.x = 1.0f + sin(timeValue) * 2.0f;
-		lightPos.y = sin(timeValue /2.0f) * 1.0f;
-		// Rebuild model2 from identity each frame so transforms don't accumulate
-		model2 = glm::mat4(1.0f);
-		model2 = glm::translate(model2, lightPos);
-		model2 = glm::scale(model2, glm::vec3(0.2f));
+		// 更新点光源位置
+		for (int i = 0; i < 4; i++) {
+			pointLightPositions[i].x = 1.0f + sin(timeValue) * 2.0f;
+			pointLightPositions[i].y = sin(timeValue / 2.0f) * 1.0f;
+		}
 
 		glm::vec3 lightColor = glm::vec3(1.0f);
 		lightColor.x = abs(sin(timeValue * 2.0f));
@@ -303,31 +310,41 @@ int main()
 		projection = glm::perspective(glm::radians(camera.GetFov()), (float)SCR_WIDTH / SCR_HEIGHT, 0.1f, 100.0f);
 		program.SetUniformMatrix4fv("projection", 1, false, projection);
 
-		// upload the updated light position to the object shader
-		program.SetVec3f("light.position", lightPos);
+		// 设置材质
+		program.SetFloat("material.shininess", 32.0f);
 
-		program.SetVec3f("light.CameraPosition", camera.GetPosition());
-		program.SetVec3f("light.CameraDirection", camera.GetFront());
-		program.SetFloat("light.cutOff", glm::cos(glm::radians(12.5f)));
-		program.SetFloat("light.outerCutOff", glm::cos(glm::radians(17.5f)));
+		// 设置定向光
+		program.SetVec3f("dirlight.direction", glm::vec3(-0.2f, -1.0f, -0.3f));
+		program.SetVec3f("dirlight.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
+		program.SetVec3f("dirlight.diffuse", glm::vec3(0.5f, 0.5f, 0.5f));
+		program.SetVec3f("dirlight.specular", glm::vec3(1.0f, 1.0f, 1.0f));
+
+		// 设置点光源
+		for (int i = 0; i < 4; i++) {
+			std::string index = "pointlight[" + std::to_string(i) + "]";
+			program.SetVec3f((index + ".position").c_str(), pointLightPositions[i]);
+			program.SetFloat((index + ".constant").c_str(), 1.0f);
+			program.SetFloat((index + ".linear").c_str(), 0.09f);
+			program.SetFloat((index + ".quadratic").c_str(), 0.032f);
+			program.SetVec3f((index + ".ambient").c_str(), glm::vec3(0.2f, 0.2f, 0.2f));
+			program.SetVec3f((index + ".diffuse").c_str(), glm::vec3(0.5f, 0.5f, 0.5f));
+			program.SetVec3f((index + ".specular").c_str(), glm::vec3(1.0f, 1.0f, 1.0f));
+		}
+
+		// 设置聚光灯
+		program.SetVec3f("spotlight.position", camera.GetPosition());
+		program.SetVec3f("spotlight.direction", camera.GetFront());
+		program.SetFloat("spotlight.innerCutOff", glm::cos(glm::radians(12.5f)));
+		program.SetFloat("spotlight.outerCutOff", glm::cos(glm::radians(17.5f)));
+		program.SetVec3f("spotlight.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
+		program.SetVec3f("spotlight.diffuse", glm::vec3(0.5f, 0.5f, 0.5f));
+		program.SetVec3f("spotlight.specular", glm::vec3(1.0f, 1.0f, 1.0f));
 
 		program.SetVec3f("viewPos", camera.GetPosition());
 
-		// NOTE: material.diffuse and material.specular are samplers (bound via Texture::BindToUnit).
-		// Do NOT set them as vec3 here — that causes uniform type mismatch errors.
-		// Set only the shininess (float) when using texture-based material properties.
-		program.SetFloat("material.shininess",32.0f);
-
-		program.SetVec3f("light.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
-		program.SetVec3f("light.diffuse", glm::vec3(0.5f, 0.5f, 0.5f));
-		program.SetVec3f("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
-
-		program.SetFloat("light.constant", 1.0f);
-		program.SetFloat("light.linear", 0.09f);
-		program.SetFloat("light.quadratic", 0.032f);
-
 		diffuseMap.Use();
 		specularMap.Use();
+		spotlightMap.Use();
 		
 		glBindVertexArray(VAO);
 		for (int i = 0; i < 10; i++)
@@ -350,16 +367,24 @@ int main()
 
 		lightprogram.use();
 
-		// 设置光源的 model、view、projection 矩阵（之前只设置了 model，导致光源未按相机变换显示）
-		lightprogram.SetUniformMatrix4fv("model", 1, false, model2);
-		lightprogram.SetUniformMatrix4fv("view", 1, false, view);
-		lightprogram.SetUniformMatrix4fv("projection", 1, false, projection);
-
 		lightprogram.SetVec3f("lightColor", lightColor);
 
-		glBindVertexArray(lightVAO);
-		// Draw the light cube using the element array (36 indices)
-		glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+		for (int i = 0; i < 4; i++)
+		{
+			// Rebuild model2 from identity each frame so transforms don't accumulate
+			model2 = glm::mat4(1.0f);
+			model2 = glm::translate(model2, pointLightPositions[i]);
+			model2 = glm::scale(model2, glm::vec3(0.2f));
+
+			// 设置光源的 model、view、projection 矩阵（之前只设置了 model，导致光源未按相机变换显示）
+			lightprogram.SetUniformMatrix4fv("model", 1, false, model2);
+			lightprogram.SetUniformMatrix4fv("view", 1, false, view);
+			lightprogram.SetUniformMatrix4fv("projection", 1, false, projection);
+
+			glBindVertexArray(lightVAO);
+			// Draw the light cube using the element array (36 indices)
+			glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+		}
 
 		glfwSwapBuffers(window);	// glfwSwapBuffers函数会交换颜色缓冲
 		glfwPollEvents();			// glfwPollEvents函数检查有没有触发什么事件（比如键盘输入、鼠标移动等）、更新窗口状态，并调用对应的回调函数
