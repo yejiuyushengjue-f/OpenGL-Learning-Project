@@ -304,7 +304,13 @@ int main()
 		program.SetUniformMatrix4fv("projection", 1, false, projection);
 
 		// upload the updated light position to the object shader
-		program.SetVec3f("light.direction", glm::vec3(-0.2f, -1.0f, -0.3f));
+		program.SetVec3f("light.position", lightPos);
+
+		program.SetVec3f("light.CameraPosition", camera.GetPosition());
+		program.SetVec3f("light.CameraDirection", camera.GetFront());
+		program.SetFloat("light.cutOff", glm::cos(glm::radians(12.5f)));
+		program.SetFloat("light.outerCutOff", glm::cos(glm::radians(17.5f)));
+
 		program.SetVec3f("viewPos", camera.GetPosition());
 
 		// NOTE: material.diffuse and material.specular are samplers (bound via Texture::BindToUnit).
@@ -315,6 +321,10 @@ int main()
 		program.SetVec3f("light.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
 		program.SetVec3f("light.diffuse", glm::vec3(0.5f, 0.5f, 0.5f));
 		program.SetVec3f("light.specular", glm::vec3(1.0f, 1.0f, 1.0f));
+
+		program.SetFloat("light.constant", 1.0f);
+		program.SetFloat("light.linear", 0.09f);
+		program.SetFloat("light.quadratic", 0.032f);
 
 		diffuseMap.Use();
 		specularMap.Use();
