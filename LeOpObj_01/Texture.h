@@ -20,10 +20,13 @@ public:
     void BindToUnit(const Shader& program, unsigned int pos);                       // 绑定纹理在 OpenGL 中的位置    // 该绑定要求 shader program 已被启用
     void Use();     // 激活使用纹理
     const unsigned int GetID() const { return m_ID; }
+    const std::string& GetName() const { return m_Name; }
+    const std::string& GetPath() const { return m_Path; }
 
 private:
     unsigned int m_ID, m_Unit;
     std::string m_Name;
+    std::string m_Path;
     GLenum m_Target;
     bool m_Srgb;
     int m_Width;

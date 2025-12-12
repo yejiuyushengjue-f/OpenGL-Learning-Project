@@ -11,6 +11,7 @@
 #include "Shader.h"
 #include "Texture.h"
 #include "Camera.h"
+#include "Model.h"
 
 
 const unsigned int SCR_WIDTH = 1600;
@@ -113,6 +114,8 @@ int main()
 	// 使用所封装的 Shader 类创建一个 Shader program
 	Shader program("Shader/vertex.shader", "Shader/fragment.shader");
 
+	Model ourModel("res/objects/backpack/backpack.obj");
+
 	// 使用顶点缓冲对象（VBO）向OpenGL中传入顶点数据
 	float vertices[] = {
 		// 位置坐标 (x, y, z)
@@ -177,19 +180,6 @@ int main()
 		// 顶面
 		20, 21, 22,
 		22, 23, 20
-	};
-
-	glm::vec3 cubePositions[] = {
-		glm::vec3(0.0f,  0.0f,  0.0f),
-		glm::vec3(2.0f,  5.0f, -15.0f),
-		glm::vec3(-1.5f, -2.2f, -2.5f),
-		glm::vec3(-3.8f, -2.0f, -12.3f),
-		glm::vec3(2.4f, -0.4f, -3.5f),
-		glm::vec3(-1.7f,  3.0f, -7.5f),
-		glm::vec3(1.3f, -2.0f, -2.5f),
-		glm::vec3(1.5f,  2.0f, -2.5f),
-		glm::vec3(1.5f,  0.2f, -1.5f),
-		glm::vec3(-1.3f,  1.0f, -1.5f)
 	};
 
 	// 绑定顶点数组对象（VAO）
@@ -313,6 +303,8 @@ int main()
 		// 设置材质
 		program.SetFloat("material.shininess", 32.0f);
 
+		ourModel.Draw(program);
+
 		// 设置定向光
 		program.SetVec3f("dirlight.direction", glm::vec3(-0.2f, -1.0f, -0.3f));
 		program.SetVec3f("dirlight.ambient", glm::vec3(0.2f, 0.2f, 0.2f));
@@ -347,18 +339,16 @@ int main()
 		spotlightMap.Use();
 		
 		glBindVertexArray(VAO);
-		for (int i = 0; i < 10; i++)
+		// Draw a single cube (removed original 10-box loop)
 		{
-			model = glm::mat4(1.0f);
-			model = glm::translate(model, cubePositions[i]);
-			float angle = 20.0f * i;
-			if (i == 0 || i % 3 == 0)
-				angle += timeValue * 50.0f;
-			model = glm::rotate(model, glm::radians(angle), glm::vec3(1.0f, 0.3f, 0.5f));
-			program.SetUniformMatrix4fv("model", 1, false, model);
+			glm::mat4 cubeModel = glm::mat4(1.0f);
+			cubeModel = glm::translate(cubeModel, glm::vec3(0.0f, 0.0f, 0.0f));
+			float angle = timeValue * 20.0f;
+			cubeModel = glm::rotate(cubeModel, glm::radians(angle), glm::vec3(1.0f, 0.3f, 0.5f));
+			program.SetUniformMatrix4fv("model", 1, false, cubeModel);
 
 			// 在 CPU 端实现法线矩阵的计算
-			glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
+			glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(cubeModel)));
 			program.SetUniformMatrix3fv("normalMatrix", 1, false, normalMatrix);
 
 			glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);

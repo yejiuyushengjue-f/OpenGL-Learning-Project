@@ -10,7 +10,7 @@ static void CheckGLError(const char* when)
 }
 
 Texture::Texture(const char* texturePath, const std::string& name, GLenum target, bool srgb)
-	:m_ID(0), m_Unit(0), m_Name(name), m_Target(target), m_Srgb(srgb), m_Width(0), m_Height(0), m_Channels(0)
+	:m_ID(0), m_Unit(0), m_Name(name), m_Target(target), m_Srgb(srgb), m_Width(0), m_Height(0), m_Channels(0), m_Path(texturePath)
 {
 	stbi_set_flip_vertically_on_load(true);	// 设置读取图片时上下颠倒
 
