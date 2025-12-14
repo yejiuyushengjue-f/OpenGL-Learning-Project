@@ -240,7 +240,11 @@ int main()
 	glm::mat4 view = glm::mat4(1.0f);
 	glm::mat4 projection = glm::mat4(1.0f);
 
+	// 启用深度测试
 	glEnable(GL_DEPTH_TEST);
+
+	// 启用模板测试
+	glEnable(GL_STENCIL_TEST);
 
 	// 光源的加载
 	Shader lightprogram("Shader/vertex.shader", "Shader/lightfragment.shader");
@@ -266,12 +270,24 @@ int main()
 
 	glm::mat4 model2 = glm::mat4(1.0f);
 
+	Shader singleprogram("Shader/vertex.shader", "Shader/singlefragment.shader");
+
+	Model singleModel("res/objects/backpack/backpack.obj");
+
 	while (!glfwWindowShouldClose(window))	// glfwWindowShouldClose函数在我们每次循环的开始前检查一次GLFW是否被要求退出，如果是的话，该函数返回true，渲染循环将停止运行
 	{
 		processInput(window);
 
 		glClearColor(0.1f, 0.1f, 0.1f, 1.0f);	// glClearColor函数是一个状态设置函数，设置清空屏幕所用的颜色
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);			// glClear函数则是一个状态使用的函数，清除颜色缓冲之后，整个颜色缓冲都会被填充为glClearColor里所设置的颜色
+
+		glEnable(GL_DEPTH_TEST);
+		glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+
+		// 清除深度缓存中的深度值
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);			// glClear函数则是一个状态使用的函数，清除颜色缓冲之后，整个颜色缓冲都会被填充为glClearColor里所设置的颜色
+		
+		// 确保在绘制正方体时不会更新模板缓冲，从而不会绘制正方体的边缘
+		glStencilMask(0x00);
 
 		float timeValue = glfwGetTime();
 
@@ -302,8 +318,6 @@ int main()
 
 		// 设置材质
 		program.SetFloat("material.shininess", 32.0f);
-
-		ourModel.Draw(program);
 
 		// 设置定向光
 		program.SetVec3f("dirlight.direction", glm::vec3(-0.2f, -1.0f, -0.3f));
@@ -354,6 +368,48 @@ int main()
 			glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
 		}
 		glBindVertexArray(0);
+
+		glStencilFunc(GL_ALWAYS, 1, 0xFF);
+		glStencilMask(0xFF);
+
+		// Make sure the object shader has correct matrices before drawing the model
+		program.use();
+		// Set model matrix for the loaded model (identity or desired transform)
+		glm::mat4 modelModel = glm::mat4(1.0f);
+		modelModel = glm::translate(modelModel, glm::vec3(0.0f, 0.0f, 0.0f));
+		float angle = timeValue * 20.0f;
+		modelModel = glm::rotate(modelModel, glm::radians(angle), glm::vec3(1.0f, 0.3f, 0.5f));
+		program.SetUniformMatrix4fv("model", 1, false, modelModel);
+		// update view/projection for the program as well
+		program.SetUniformMatrix4fv("view", 1, false, view);
+		program.SetUniformMatrix4fv("projection", 1, false, projection);
+		// normal matrix for lighting
+		glm::mat3 modelNormalMatrix = glm::transpose(glm::inverse(glm::mat3(modelModel)));
+		program.SetUniformMatrix3fv("normalMatrix", 1, false, modelNormalMatrix);
+
+		ourModel.Draw(program);
+
+		glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+		glStencilMask(0x00);
+		glDisable(GL_DEPTH_TEST);
+
+		singleprogram.use();
+
+		glm::mat4 sinModel = glm::mat4(1.0f);
+		sinModel = glm::translate(sinModel, glm::vec3(0.0f, 0.0f, 0.0f));
+		angle = timeValue * 20.0f;
+		sinModel = glm::rotate(sinModel, glm::radians(angle), glm::vec3(1.0f, 0.3f, 0.5f));
+		float scale = 1.1f;
+		sinModel = glm::scale(sinModel, glm::vec3(scale, scale, scale));
+		// ensure singleprogram also has view/projection set
+		singleprogram.SetUniformMatrix4fv("view", 1, false, view);
+		singleprogram.SetUniformMatrix4fv("projection", 1, false, projection);
+		singleprogram.SetUniformMatrix4fv("model", 1, false, sinModel);
+
+		singleModel.Draw(singleprogram);
+
+		glStencilMask(0xFF);
+		glEnable(GL_DEPTH_TEST);
 
 		lightprogram.use();
 

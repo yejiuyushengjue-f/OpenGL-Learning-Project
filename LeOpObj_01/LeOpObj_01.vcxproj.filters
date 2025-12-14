@@ -65,5 +65,7 @@
     <None Include="Shader\fragment.shader" />
     <None Include="Shader\lightfragment.shader" />
     <None Include="packages.config" />
+    <None Include="Shader\depthfragment.shader" />
+    <None Include="Shader\singlefragment.shader" />
   </ItemGroup>
 </Project>
