@@ -127,8 +127,8 @@ vec3 CalcSpotLight(SpotLight light, vec3 norm, vec3 fragPos, vec3 viewDir)
 
 void main()
 {
-	vec3 norm = normalize(Normal);
-	vec3 viewDir = normalize(viewPos - FragPos);
+	float depth = LinearizeDepth(gl_FragCoord.z) / far;
+	FragColor = vec4(vec3(depth), 1.0);
 
 	vec3 result = CalcDirLight(dirlight, norm, viewDir);
 	
