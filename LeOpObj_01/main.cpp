@@ -7,6 +7,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include <iostream>
+#include <map>
 
 #include "Shader.h"
 #include "Texture.h"
@@ -231,19 +232,19 @@ int main()
 	}
 	floorTexture.BindToUnit(floorprogram, 0);
 
-	Shader grassprogram("Shader/blendvertex.shader", "Shader/blendfragment.shader");
-	Texture grassTexture("res/grass.png", "Texture", GL_TEXTURE_2D);
-	if (grassTexture.GetID() == 0) {
+	Shader windowprpgram("Shader/blendvertex.shader", "Shader/blendfragment.shader");
+	Texture windowTexture("res/blending_transparent_window.png", "Texture", GL_TEXTURE_2D);
+	if (windowTexture.GetID() == 0) {
 		std::cout << "Failed to load diffuse map!" << std::endl;
 	}
-	grassTexture.BindToUnit(grassprogram, 0);
+	windowTexture.BindToUnit(windowprpgram, 0);
 
-	std::vector<glm::vec3> vegetation;
-	vegetation.push_back(glm::vec3(-1.5f, 0.0f, -0.48f));
-	vegetation.push_back(glm::vec3(1.5f, 0.0f, 0.51f));
-	vegetation.push_back(glm::vec3(0.0f, 0.0f, 0.7f));
-	vegetation.push_back(glm::vec3(-0.3f, 0.0f, -2.3f));
-	vegetation.push_back(glm::vec3(0.5f, 0.0f, -0.6f));
+	std::vector<glm::vec3> windows;
+	windows.push_back(glm::vec3(-1.5f, 0.0f, -0.48f));
+	windows.push_back(glm::vec3(1.5f, 0.0f, 0.51f));
+	windows.push_back(glm::vec3(0.0f, 0.0f, 0.7f));
+	windows.push_back(glm::vec3(-0.3f, 0.0f, -2.3f));
+	windows.push_back(glm::vec3(0.5f, 0.0f, -0.6f));
 
 	while (!glfwWindowShouldClose(window))	// glfwWindowShouldClose函数在我们每次循环的开始前检查一次GLFW是否被要求退出，如果是的话，该函数返回true，渲染循环将停止运行
 	{
@@ -293,16 +294,23 @@ int main()
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 
 		// Draw grass (transparent) last
-		grassprogram.use();
+		windowprpgram.use();
 		glBindVertexArray(transparentVAO);
-		grassTexture.Use();
-		for (unsigned int i = 0; i < vegetation.size(); i++)
+		windowTexture.Use();
+		std::map<float, glm::vec3> sorted;
+		for (unsigned int i = 0; i < windows.size(); i++)
+		{
+			float distance = glm::length(camera.GetPosition() - windows[i]);
+			sorted[distance] = windows[i];
+		}
+
+		for (std::map<float, glm::vec3>::reverse_iterator it = sorted.rbegin(); it != sorted.rend(); ++it)
 		{
 			model = glm::mat4(1.0f);
-			model = glm::translate(model, vegetation[i]);
-			grassprogram.SetUniformMatrix4fv("model", 1, false, model);
-			grassprogram.SetUniformMatrix4fv("projection", 1, false, projection);
-			grassprogram.SetUniformMatrix4fv("view", 1, false, view);
+			model = glm::translate(model, it->second);
+			windowprpgram.SetUniformMatrix4fv("model", 1, false, model);
+			windowprpgram.SetUniformMatrix4fv("projection", 1, false, projection);
+			windowprpgram.SetUniformMatrix4fv("view", 1, false, view);
 			glDrawArrays(GL_TRIANGLES, 0, 6);
 		}
 
