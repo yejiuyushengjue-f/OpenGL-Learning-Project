@@ -67,5 +67,7 @@
     <None Include="packages.config" />
     <None Include="Shader\depthfragment.shader" />
     <None Include="Shader\singlefragment.shader" />
+    <None Include="Shader\blendfragment.shader" />
+    <None Include="Shader\blendvertex.shader" />
   </ItemGroup>
 </Project>

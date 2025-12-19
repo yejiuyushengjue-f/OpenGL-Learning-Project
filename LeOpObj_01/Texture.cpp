@@ -21,6 +21,8 @@ Texture::Texture(const char* texturePath, const std::string& name, GLenum target
 		return;
 	}
 
+	std::cout << "Loaded texture '" << texturePath << "' (" << m_Width << "x" << m_Height << ", ch=" << m_Channels << ")" << std::endl;
+
 	// 调整像素对齐，处理非常规宽度
 	GLint prevAlignment =0;
 	glGetIntegerv(GL_UNPACK_ALIGNMENT, &prevAlignment);
@@ -38,6 +40,7 @@ Texture::Texture(const char* texturePath, const std::string& name, GLenum target
 	GLenum internalFormat = GL_RGB8;
 	GLenum dataFormat = GL_RGB;
 
+	// 自动选择合适的像素格式
 	if (m_Channels ==1)
 	{
 		internalFormat = GL_R8;
@@ -63,7 +66,7 @@ Texture::Texture(const char* texturePath, const std::string& name, GLenum target
 	else
 	{
 		// 对于其它 target，仍尝试2D 上传方式（可扩展）
-		glTexImage2D(GL_TEXTURE_2D,0, internalFormat, m_Width, m_Height,0, dataFormat, GL_UNSIGNED_BYTE, data);
+		glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, m_Width, m_Height, 0, dataFormat, GL_UNSIGNED_BYTE, data);
 	}
 
 	// 单通道纹理设置 swizzle，以便在 shader 中作为 RGB 使用
@@ -128,7 +131,10 @@ void Texture::BindToUnit(const Shader& program, unsigned int pos)
 	m_Unit = pos;
 	// 要求外部在调用时启用 shader，如果没有可选择启用：
 	// const_cast<Shader&>(program).use();
+	// Ensure the intended program is active before setting its sampler uniform
+	const_cast<Shader&>(program).use();
 	program.SetInt(m_Name, (int)pos);
+	std::cout << "Bound texture '" << m_Path << "' to unit " << m_Unit << " for program " << program.GetShaderProgramID() << std::endl;
 }
 
 void Texture::Use()

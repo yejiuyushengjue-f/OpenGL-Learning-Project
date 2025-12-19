@@ -2,7 +2,7 @@
 
 Shader::Shader(const char* vertexShaderPath, const char* fragmentShaderPath)
 {
-	// 1. 从文件路径中获取顶点/片段着色器
+	// 1. 读取文件并创建/编译着色器
 	std::string vertexCode;
 	std::string fragmentCode;
 	std::ifstream vShaderFile;
@@ -34,7 +34,7 @@ Shader::Shader(const char* vertexShaderPath, const char* fragmentShaderPath)
 	const char* vShaderCode = vertexCode.c_str();
 	const char* fShaderCode = fragmentCode.c_str();
 
-	// 2. 编译着色器
+	// 2. 创建着色器
 	unsigned int vertexShader, fragmentShader;
 	int success;
 	char infoLog[512];
@@ -83,7 +83,11 @@ void Shader::use() const
 
 void Shader::SetInt(const std::string& name, int val) const
 {
-	glUniform1i(FindUniformLocation(name), val);
+	int loc = FindUniformLocation(name);
+	if (loc == -1) {
+		std::cout << "Warning: uniform '" << name << "' not found in shader " << m_ID << std::endl;
+	}
+	glUniform1i(loc, val);
 }
 
 void Shader::SetBool(const std::string& name, bool val) const
