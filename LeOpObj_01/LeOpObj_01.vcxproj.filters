@@ -69,5 +69,7 @@
     <None Include="Shader\singlefragment.shader" />
     <None Include="Shader\blendfragment.shader" />
     <None Include="Shader\blendvertex.shader" />
+    <None Include="Shader\framebufferfragment.shader" />
+    <None Include="Shader\framebuffervertex.shader" />
   </ItemGroup>
 </Project>

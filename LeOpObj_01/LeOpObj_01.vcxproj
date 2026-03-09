@@ -170,6 +170,8 @@
     <None Include="Shader\depthfragment.shader" />
     <None Include="Shader\fragment.shader" />
     <None Include="Shader\blendfragment.shader" />
+    <None Include="Shader\framebufferfragment.shader" />
+    <None Include="Shader\framebuffervertex.shader" />
     <None Include="Shader\lightfragment.shader" />
     <None Include="Shader\singlefragment.shader" />
     <None Include="Shader\vertex.shader" />

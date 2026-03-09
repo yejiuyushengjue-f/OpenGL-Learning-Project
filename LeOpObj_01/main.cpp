@@ -159,13 +159,13 @@ int main()
 	};
 	float planeVertices[] = {
 		// positions          // texture Coords 
-		 5.0f, -0.5f,  5.0f,  2.0f, 0.0f,
-		-5.0f, -0.5f,  5.0f,  0.0f, 0.0f,
-		-5.0f, -0.5f, -5.0f,  0.0f, 2.0f,
+		 5.0f, -0.5f,  5.0f,  2.0f, 0.0f, // 右上
+		 5.0f, -0.5f, -5.0f,  2.0f, 2.0f, // 右下
+		-5.0f, -0.5f, -5.0f,  0.0f, 2.0f, // 左下
 
-		 5.0f, -0.5f,  5.0f,  2.0f, 0.0f,
-		-5.0f, -0.5f, -5.0f,  0.0f, 2.0f,
-		 5.0f, -0.5f, -5.0f,  2.0f, 2.0f
+		 5.0f, -0.5f,  5.0f,  2.0f, 0.0f, // 右上
+		-5.0f, -0.5f, -5.0f,  0.0f, 2.0f, // 左下
+		-5.0f, -0.5f,  5.0f,  0.0f, 0.0f  // 左上
 	};
 	float transparentVertices[] = {
 		// positions         // texture Coords
@@ -176,6 +176,16 @@ int main()
 		0.0f,  0.5f,  0.0f,  0.0f,  1.0f,
 		1.0f, -0.5f,  0.0f,  1.0f,  0.0f,
 		1.0f,  0.5f,  0.0f,  1.0f,  1.0f
+	};
+	float quadVertices[] = { // vertex attributes for a quad that fills the entire screen in Normalized Device Coordinates.
+		// positions   // texCoords
+		-1.0f,  1.0f,  0.0f, 1.0f,
+		-1.0f, -1.0f,  0.0f, 0.0f,
+		 1.0f, -1.0f,  1.0f, 0.0f,
+
+		-1.0f,  1.0f,  0.0f, 1.0f,
+		 1.0f, -1.0f,  1.0f, 0.0f,
+		 1.0f,  1.0f,  1.0f, 1.0f
 	};
 
 	unsigned int cubeVAO, cubeVBO;
@@ -212,6 +222,18 @@ int main()
 	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
 	glBindVertexArray(0);
 
+	unsigned int quadVAO, quadVBO;
+	glGenVertexArrays(1, &quadVAO);
+	glGenBuffers(1, &quadVBO);
+	glBindVertexArray(quadVAO);
+	glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), &quadVertices, GL_STATIC_DRAW);
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+	glBindVertexArray(0);
+
 	glm::mat4 model = glm::mat4(1.0f);
 	model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 
@@ -219,7 +241,7 @@ int main()
 	glm::mat4 projection = glm::mat4(1.0f);
 
 	Shader cubeprogram("Shader/blendvertex.shader", "Shader/blendfragment.shader");
-	Texture cubeTexture("res/marble.jpg", "Texture", GL_TEXTURE_2D);
+	Texture cubeTexture("res/container.jpg", "Texture", GL_TEXTURE_2D);
 	if (cubeTexture.GetID() == 0) {
 		std::cout << "Failed to load diffuse map!" << std::endl;
 	}
@@ -250,19 +272,46 @@ int main()
 	glCullFace(GL_BACK);		// 设置面剔除规则
 	glFrontFace(GL_CCW);		// 设置正向面的时针顺序
 
+	Shader screenprogram("Shader/framebuffervertex.shader", "Shader/framebufferfragment.shader");
+
+	unsigned int fbo;
+	glGenFramebuffers(1, &fbo);
+	glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+
+	// 创建纹理，并为帧缓冲对象附加纹理附件
+	unsigned int texColorBuffer;
+	glGenTextures(1, &texColorBuffer);
+	glBindTexture(GL_TEXTURE_2D, texColorBuffer);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, SCR_WIDTH, SCR_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texColorBuffer, 0);	// 附加为颜色缓冲附件
+
+	// 创建渲染缓冲对象，并为帧缓冲对象附加渲染缓冲对象附件
+	unsigned int rbo;
+	glGenRenderbuffers(1, &rbo);
+	glBindRenderbuffer(GL_RENDERBUFFER, rbo);
+	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, SCR_WIDTH, SCR_HEIGHT);		// 指定渲染缓冲对象的内部格式
+	glBindRenderbuffer(GL_RENDERBUFFER, 0);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);	// 附加为渲染缓冲对象附件
+	
+	if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+	{
+		std::cout << "ERROR::FRAMEBUFFER::Framebuffer is not complete!" << std::endl;
+	}
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
 	while (!glfwWindowShouldClose(window))	// glfwWindowShouldClose函数在我们每次循环的开始前检查一次GLFW是否被要求退出，如果是的话，该函数返回true，渲染循环将停止运行
 	{
 		processInput(window);
 
+		glBindFramebuffer(GL_FRAMEBUFFER, fbo);
 		glClearColor(0.1f, 0.1f, 0.1f, 1.0f);	// glClearColor函数是一个状态设置函数，设置清空屏幕所用的颜色
-
-		glEnable(GL_DEPTH_TEST);	// 启用深度测试
-		glEnable(GL_BLEND);			// 启用混合
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);	// 配置模板测试
-
-		// 清除深度缓存中的深度值
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);			// glClear函数则是一个状态使用的函数，清除颜色缓冲之后，整个颜色缓冲都会被填充为glClearColor里所设置的颜色
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		glEnable(GL_DEPTH_TEST);
 
 		float timeValue = glfwGetTime();
 
@@ -297,7 +346,11 @@ int main()
 		cubeprogram.SetUniformMatrix4fv("model", 1, false, model);
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 
-		// Draw grass (transparent) last
+		// Draw windows (transparent) last
+		// 启用混合
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 		windowprpgram.use();
 		glBindVertexArray(transparentVAO);
 		windowTexture.Use();
@@ -318,12 +371,24 @@ int main()
 			glDrawArrays(GL_TRIANGLES, 0, 6);
 		}
 
-		// If desired, disable blending after drawing transparent objects
-		// glDisable(GL_BLEND);
+		glDisable(GL_BLEND);
+
+		// 第二处理阶段
+		glBindFramebuffer(GL_FRAMEBUFFER, 0); // 返回默认
+		glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+		glClear(GL_COLOR_BUFFER_BIT);
+
+		screenprogram.use();
+		glBindVertexArray(quadVAO);
+		glDisable(GL_DEPTH_TEST);
+		glBindTexture(GL_TEXTURE_2D, texColorBuffer);
+		glDrawArrays(GL_TRIANGLES, 0, 6);
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();
 	}
+
+	glDeleteFramebuffers(1, &fbo);
 
 	glfwTerminate();
 	return 0;
